@@ -34,7 +34,12 @@ const AiSidebar = ({ code, filename, language }: Props) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ message: text, code, filename, language, history }),
+        body: JSON.stringify({
+          message: text,
+          code, filename,
+          language,
+          history
+        }),
       });
 
       const data = await res.json();
@@ -55,15 +60,7 @@ const AiSidebar = ({ code, filename, language }: Props) => {
       {/* Header */}
       <div className="p-3 text-zinc-300 text-sm border-b border-zinc-800 flex justify-between items-center">
         <span>AI Assistant</span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => send("Find bugs in this file.")}
-            disabled={!filename || loading}
-            className="bg-zinc-800 hover:bg-zinc-700 text-xs px-2 py-1 rounded disabled:opacity-40"
-          >
-            Find bugs
-          </button>
+        <div>
           <button
             type="button"
             onClick={() => setMessages([])}
@@ -86,15 +83,14 @@ const AiSidebar = ({ code, filename, language }: Props) => {
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`text-sm whitespace-pre-wrap break-words rounded-md p-2 ${
-              m.role === "user" ? "bg-zinc-800 text-white" : "text-zinc-300"
-            }`}
+            className={`text-sm whitespace-pre-wrap break-words rounded-md p-2 ${m.role === "user" ? "bg-zinc-800 text-white" : "text-zinc-300"
+              }`}
           >
             {m.text}
           </div>
         ))}
 
-        {loading && <div className="text-zinc-500 text-sm">Thinking...</div>}
+        {loading && <div className="loadingText text-sm">Thinking...</div>}
         <div ref={bottomRef} />
       </div>
 

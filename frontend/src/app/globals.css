@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-
-:root{
-  
-}
-
 @theme{
   --font-mono: var(--font-jetbrains);
   --font-serif: var(--font-nunito);
@@ -14,6 +9,7 @@ body {
   font-family: var(--font-nunito), sans-serif;
 }
 
+/* skeleton loading for AI */
 .loadingText {
   background-image: linear-gradient(45deg, transparent, #606060, transparent);
   background-size: 3rem 100%;

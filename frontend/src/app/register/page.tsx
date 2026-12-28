@@ -25,6 +25,8 @@ export default function RegisterPage() {
           body: JSON.stringify({ username, email, password }),
         }
       );
+
+      // get the response
       const data = await res.json();
 
       if (!res.ok) {
@@ -32,7 +34,9 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push(`/verify?email=${email}`);
+      // temporarily comment
+      // router.push(`/verify?email=${email}`);
+      router.replace("/");
     } catch {
       setError("Cannot reach the server");
     } finally {
@@ -41,7 +45,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-zinc-950 p-4">
+      <p className="w-full max-w-sm rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-4 py-3 text-center text-sm text-yellow-300">
+        Email verification is temporarily off for this server.
+      </p>
+
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 rounded-2xl bg-zinc-900 p-6"

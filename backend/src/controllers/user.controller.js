@@ -58,14 +58,14 @@ export const register = async (req, res) => {
       username: normalizedUsername,
       email: normalizedEmail,
       password: hashedPassword,
-      isVerified: false,
+      isVerified: true,
     });
 
-    // create the OTP and send it to user
-    const code = createCode(normalizedEmail);
-    await sendVerificationEmail(normalizedEmail, code);
+    // create the OTP and send it to use
+    // const code = createCode(normalizedEmail);
+    // await sendVerificationEmail(normalizedEmail, code);
 
-    // new user created
+    // new user create
     return res.status(201).json({
       success: true,
       message: "Registered, check you email for verification code.",

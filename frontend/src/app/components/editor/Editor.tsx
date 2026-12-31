@@ -47,7 +47,9 @@ const Editor = () => {
   const errors = tokens.filter((t) => t.type === "error")
     .map((t) => ({
       line: code.slice(0, t.start).split("\n").length,
-      message: "Unterminated string",
+      message: t.value.startsWith("/*") ? "Unclosed comment"
+      : /^\d/.test(t.value) ? "Invalid number"
+      : "Unterminated string",
     }));
 
   // editor line numbers

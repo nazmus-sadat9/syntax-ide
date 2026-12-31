@@ -20,7 +20,7 @@ body {
   animation: skeleton 0.5s linear infinite;
 }
 
-@@keyframes skeleton {
+@keyframes skeleton {
   from { background-position: 0 0; }
   to { background-position: 3rem 0; }
 }

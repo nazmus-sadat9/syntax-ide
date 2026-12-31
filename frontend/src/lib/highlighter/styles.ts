@@ -7,4 +7,5 @@ export const tokenStyles: Record<string, string> = {
   punctuation: "text-zinc-400",
   word: "text-zinc-200",
   unknown: "text-zinc-200",
+  error: "text-red-400 underline decoration-wavy decoration-red-500",
 };

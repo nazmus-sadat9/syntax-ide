@@ -43,6 +43,13 @@ const Editor = () => {
 
   }, [code, language]);
 
+  // get the error line number
+  const errors = tokens.filter((t) => t.type === "error")
+    .map((t) => ({
+      line: code.slice(0, t.start).split("\n").length,
+      message: "Unterminated string",
+    }));
+
   // editor line numbers
   const count: number = code.split("\n").length;
   const numbers: string = Array.from({ length: count }, (_, i) => i + 1).join("\n");
@@ -301,6 +308,15 @@ const Editor = () => {
             />}
 
           </div>
+
+          {/* show syntax errors */}
+	  {errors.length > 0 && (
+            <div className="max-h-20 overflow-auto bg-[#121212] border-t border-zinc-800 px-3 py-1 font-mono text-sm text-red-400">
+              {errors.map((e, i) => (
+                <div key={i}>Line {e.line}: {e.message}</div>
+              ))}
+            </div>
+          )}
 
           {/* Output Panel */}
           <div className="w-full h-40 bg-[#121212] text-[#bbb] p-[2%] overflow-auto border-t border-zinc-800">

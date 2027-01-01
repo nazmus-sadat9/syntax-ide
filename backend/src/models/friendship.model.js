@@ -17,19 +17,26 @@ const friendshipSchema = new mongoose.Schema(
       enum: ["pending", "accepted", "rejected"],
       default: "pending",
     },
+    // same value for A->B and B->A
+    pairKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
   },
   { timestamps: true }
 );
 
-// requester and recipient can only exist once
 friendshipSchema.index({ requester: 1, recipient: 1 }, { unique: true });
 
-// check if the requester and recipient is same person
-friendshipSchema.pre("validate", function (next) {
+friendshipSchema.pre("validate", function () {
+  if (!this.requester || !this.recipient) return;
+
   if (this.requester.equals(this.recipient)) {
-    return next(new Error("You cannot send a friend request to yourself"));
+    throw new Error("You cannot send a friend request to yourself");
   }
-  next();
+
+  this.pairKey = [String(this.requester), String(this.recipient)].sort().join("_");
 });
 
 const Friendship =

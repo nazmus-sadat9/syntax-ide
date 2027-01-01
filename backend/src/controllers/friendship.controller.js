@@ -93,3 +93,57 @@ export const rejectRequest = async (req, res) => {
     fail(res, 500, "Server error.");
   }
 };
+
+// GET /api/friends/status/:userId
+export const getStatus = async (req, res) => {
+  try {
+    const me = req.user._id;
+    const { userId } = req.params;
+
+    if (String(me) === String(userId)) {
+      return res.json({ success: true, status: "self" });
+    }
+
+    if (!mongoose.isValidObjectId(userId)) return fail(res, 404, "User not found");
+
+    const fr = await Friendship.findOne({
+      $or: [
+        { requester: me, recipient: userId },
+        { requester: userId, recipient: me },
+      ],
+    });
+
+    let status = "none";
+    if (fr?.status === "accepted") status = "friend";
+    else if (fr?.status === "pending") {
+      status = String(fr.requester) === String(me) ? "sent" : "received";
+    }
+
+    res.json({ success: true, status });
+  } catch (err) {
+    console.error(err);
+    fail(res, 500, "Server error.");
+  }
+};
+
+// GET /api/friends/requests
+export const getRequests = async (req, res) => {
+  try {
+    const list = await Friendship.find({ recipient: req.user._id, status: "pending" })
+      .populate("requester", "username bio")
+      .sort({ createdAt: -1 });
+
+    const requests = list
+      .filter((f) => f.requester) // skip deleted users
+      .map((f) => ({
+        id: f.requester._id,
+        username: f.requester.username,
+        bio: f.requester.bio,
+      }));
+
+    res.json({ success: true, requests });
+  } catch (err) {
+    console.error(err);
+    fail(res, 500, "Server error.");
+  }
+};

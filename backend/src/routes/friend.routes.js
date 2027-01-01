@@ -1,17 +1,20 @@
 import express from "express";
 import { protect } from "../middleware/auth.js";
-import { sendRequest, acceptRequest, rejectRequest } from "../controllers/friendship.controller.js";
+import {
+  sendRequest,
+  acceptRequest,
+  rejectRequest,
+  getStatus,
+  getRequests,
+} from "../controllers/friendship.controller.js";
 
 const router = express.Router();
 
-// friend request route
 router.post("/request", protect, sendRequest);
-
-//friend request accept route
 router.post("/accept", protect, acceptRequest);
-
-// friend request reject route
 router.post("/reject", protect, rejectRequest);
+router.get("/status/:userId", protect, getStatus);
 
-// export the app
+router.get("/requests", protect, getRequests);
+
 export default router;

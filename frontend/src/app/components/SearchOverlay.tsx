@@ -1,10 +1,11 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { useFriend } from "../hooks/useFriend";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import FriendButton from "./FriendButton";
 
+// type of a user id
 type SearchUser = { id: string; username: string; email?: string; bio?: string };
 
 type Props = {
@@ -14,7 +15,6 @@ type Props = {
 };
 
 export default function SearchOverlay({ open, onClose, onSearch }: Props) {
-  const { sendRequest, loading } = useFriend();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const latest = useRef(0);
@@ -23,7 +23,6 @@ export default function SearchOverlay({ open, onClose, onSearch }: Props) {
   const [results, setResults] = useState<SearchUser[]>([]);
   const [searching, setSearching] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
-  const [sent, setSent] = useState<string[]>([]);
 
   // Focus to input and stop the scrolling
   useEffect(() => {
@@ -77,15 +76,6 @@ export default function SearchOverlay({ open, onClose, onSearch }: Props) {
 
   const q = query.trim();
 
-  // get the uset id for friend request
-  const handleAdd = async (id: string) => {
-    const data = await sendRequest(id);
-
-    if (data) {
-      setSent((prev) => [...prev, id]);
-    }
-  }
-
   return (
     <div
       className={`fixed inset-0 z-50 bg-zinc-950 overflow-y-auto transition-all duration-300 ${open ? "opacity-100 visible translate-y-0" : "opacity-0 invisible -translate-y-2"
@@ -95,7 +85,6 @@ export default function SearchOverlay({ open, onClose, onSearch }: Props) {
         {/* Search bar */}
         <div className="flex items-center gap-3">
           <div className="flex-1 flex items-center gap-2 bg-zinc-900 border border-zinc-800 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/20 rounded-xl px-3 transition">
-
             <FontAwesomeIcon icon={faMagnifyingGlass} />
 
             <input
@@ -152,13 +141,15 @@ export default function SearchOverlay({ open, onClose, onSearch }: Props) {
         {!searching && !error && results.length > 0 && (
           <ul className="flex flex-col gap-2">
             {results.map((u) => (
-              <li key={u.username}>
-
+              <li
+                key={u.username}
+                className="flex items-center gap-3 p-3 bg-zinc-900 border border-zinc-800 rounded-xl"
+              >
                 {/* User info and dynamic route on click */}
                 <button
                   type="button"
                   onClick={() => goToProfile(u.username)}
-                  className="w-full text-left flex items-center gap-3 p-3 bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-zinc-800 rounded-xl transition"
+                  className="flex-1 min-w-0 text-left flex items-center gap-3 active:scale-[0.98] transition"
                 >
                   <div className="w-12 h-12 shrink-0 rounded-full p-[2px] bg-gradient-to-br from-green-400 via-emerald-500 to-sky-500">
                     <div className="w-full h-full rounded-full bg-zinc-800 flex justify-center items-center font-semibold uppercase text-white">
@@ -172,15 +163,8 @@ export default function SearchOverlay({ open, onClose, onSearch }: Props) {
                   </div>
                 </button>
 
-                {/* friend request btn */}
-                <button
-                  type="button"
-                  disabled={loading || sent.includes(u.id)}
-                  onClick={() => handleAdd(u.id)}
-                  className="shrink-0 text-xs px-3 py-1.5 rounded-md bg-green-600 hover:bg-green-500 text-white disabled:bg-zinc-700 disabled:text-zinc-400"
-                >
-                  {sent.includes(u.id) ? "Sent" : "Add"}
-                </button>
+                {/* friend button */}
+                <FriendButton userId={u.id} />
               </li>
             ))}
           </ul>

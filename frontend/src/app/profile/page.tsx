@@ -7,8 +7,10 @@ import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { faPenToSquare } from "@fortawesome/free-regular-svg-icons";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import SearchOverlay from "../components/SearchOverlay";
+import FriendRequests from "../components/FriendRequests";
 
 export default function ProfilePage() {
+  // states
   const [username, setUsername] = useState<string>("");
   const [bio, setBio] = useState<string>("");
   const [github, setGithub] = useState<string>("");
@@ -54,7 +56,7 @@ export default function ProfilePage() {
     setIsEditing(true);
   };
 
-  // close the edit options
+  // reset the inputs and close the edit options
   const handleClose = () => {
     setIsEditing(false);
     setUsername("");
@@ -68,36 +70,40 @@ export default function ProfilePage() {
     e.preventDefault();
     setMsg("");
 
+    // changes object
     const changes: { username?: string; bio?: string; github?: string } = {};
 
+    // remove the white spaces
     if (username.trim()) changes.username = username.trim();
     if (bio.trim()) changes.bio = bio.trim();
     if (github.trim()) changes.github = github.trim();
 
+    // if the inputs are empty
     if (Object.keys(changes).length === 0) {
       setMsg("Nothing to change.");
       return;
     }
 
     try {
-      setSaving(true);
-      await updateUser(changes);
-      setUsername("");
-      setBio("");
-      setGithub("");
-      setIsEditing(false);
-      setMsg("Profile updated successfully.");
+      setSaving(true);                          // start loading
+      await updateUser(changes);                       // update the changes
+      setUsername("");                          // reset the username input
+      setBio("");                               // reset the bio input
+      setGithub("");                            // reset the github link input
+      setIsEditing(false);                      // close the editing form
+      setMsg("Profile updated successfully.");  // set a successful message
+
     } catch (err) {
-      setMsg((err as Error).message);
+      setMsg((err as Error).message);                  // set a error message
     } finally {
-      setSaving(false);
+      setSaving(false);                         // end loading
     }
   };
 
   return (
     <div className="w-screen min-h-screen bg-zinc-950 flex justify-center items-start pt-24 px-4 text-zinc-200">
 
-      {/* Navbar */}
+      {/* Header */}
       <nav className="w-full border-b border-zinc-800 fixed top-0 left-0 flex justify-between items-center px-[10%] py-4">
         <div>
           <Link className="text-white" href="/">Home</Link>
@@ -119,7 +125,7 @@ export default function ProfilePage() {
         </div>
       </nav>
 
-      {/* user Search overlay */}
+      {/* Search user overlay */}
       <SearchOverlay
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
@@ -179,6 +185,7 @@ export default function ProfilePage() {
         {/* Edit form */}
         {isEditing && (
           <form onSubmit={handleSubmit} className="flex flex-col gap-2 pt-4 border-t border-zinc-800">
+            {/* username input */}
             <input
               type="text"
               name="username"
@@ -188,6 +195,7 @@ export default function ProfilePage() {
               className="outline-none text-sm bg-zinc-800 text-zinc-200 placeholder-zinc-500 px-3 py-2 rounded border border-transparent focus:border-zinc-600"
             />
 
+            {/* user bio input */}
             <textarea
               placeholder="Write about yourself in 100 character"
               rows={3}
@@ -196,6 +204,7 @@ export default function ProfilePage() {
               className="outline-none text-sm bg-zinc-800 text-zinc-200 placeholder-zinc-500 px-3 py-2 rounded border border-transparent focus:border-zinc-600 resize-none"
             ></textarea>
 
+            {/* user github link input */}
             <input
               type="url"
               name="github"
@@ -204,6 +213,8 @@ export default function ProfilePage() {
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setGithub(e.target.value)}
               className="outline-none text-sm bg-zinc-800 text-zinc-200 placeholder-zinc-500 px-3 py-2 rounded border border-transparent focus:border-zinc-600"
             />
+
+            {/* updates save button */}
             <button
               type="submit"
               disabled={saving}
@@ -214,7 +225,11 @@ export default function ProfilePage() {
           </form>
         )}
 
+        {/* response messages */}
         {msg && <p className="text-xs text-zinc-400">{msg}</p>}
+
+        {/* Friend requests list */}
+        <FriendRequests />
       </div>
     </div>
   );

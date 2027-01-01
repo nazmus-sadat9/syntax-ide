@@ -10,6 +10,7 @@ export const useFriend = () => {
   const request = async (path: string, body: object) => {
     setLoading(true);
     setError(null);
+
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(`${API}${path}`, {
@@ -20,12 +21,16 @@ export const useFriend = () => {
         },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
+
+      const data = await res.json().catch(() => ({}));
+
       if (!res.ok) throw new Error(data.message || "Something went wrong");
       return data;
+
     } catch (err: any) {
       setError(err.message);
       return null;
+
     } finally {
       setLoading(false);
     }
